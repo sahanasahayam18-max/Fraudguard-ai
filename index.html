@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraudGuard AI - All in One</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+body { background:#f1f5f9; }
+/* LOGIN */
+#loginPage { background:#0f172a; height:100vh; display:flex; justify-content:center; align-items:center; }
+.login-box { background:white; width:380px; padding:35px; border-radius:16px; text-align:center; }
+.login-box input { width:100%; padding:13px; margin-bottom:12px; border:1.5px solid #e2e8f0; border-radius:10px; outline:none; }
+.login-box button { width:100%; padding:13px; background:#2563eb; color:white; border:none; border-radius:10px; font-weight:bold; cursor:pointer; font-size:16px; }
+/* APP */
+#app { display:none; }
+.layout { display:flex; }
+.sidebar { width:230px; background:#0f172a; color:white; height:100vh; padding:20px; position:fixed; }
+.sidebar h2 { color:#38bdf8; margin-bottom:30px; }
+.sidebar a { display:block; color:#cbd5e1; text-decoration:none; padding:12px; border-radius:8px; margin-bottom:8px; cursor:pointer; }
+.sidebar a.active, .sidebar a:hover { background:#1e293b; color:white; }
+.main { margin-left:230px; flex:1; padding:25px; }
+.page { display:none; } .page.active { display:block; }
+.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:15px; margin-bottom:20px; }
+.card { background:white; padding:20px; border-radius:12px; }
+.card h3 { font-size:26px; margin:8px 0; }
+.box { background:white; padding:20px; border-radius:12px; margin-bottom:20px; }
+input, select { padding:10px; border:1px solid #cbd5e1; border-radius:8px; outline:none; }
+table { width:100%; border-collapse:collapse; margin-top:15px; }
+th, td { padding:12px; text-align:left; border-bottom:1px solid #e2e8f0; font-size:14px; }
+.badge { padding:5px 10px; border-radius:20px; font-size:12px; font-weight:bold; }
+.safe { background:#dcfce7; color:#166534; } .sus { background:#fef9c3; color:#854d0e; } .fraud { background:#fee2e2; color:#991b1b; }
+.bar { height:8px; background:#e2e8f0; border-radius:10px; overflow:hidden; width:100px; } .fill { height:100%; }
+.btn { background:#2563eb; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+.btn-red { background:#dc2626; } .btn-green { background:#16a34a; }
+.alert-card { background:white; padding:18px; border-radius:12px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; border-left:6px solid #dc2626; }
+.alert-card.yellow { border-left-color:#eab308; }
+.grid { display:grid; grid-template-columns:2fr 1fr; gap:20px; }
+.modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; }
+.modal-content { background:white; padding:25px; border-radius:12px; width:400px; }
+.success { color:#16a34a; font-size:13px; margin-top:8px; }
+.error { color:#dc2626; font-size:13px; margin-top:8px; }
+@media(max-width:800px){ .layout{flex-direction:column} .sidebar{position:static; width:100%; height:auto} .main{margin-left:0; min-width:0} .box{overflow-x:auto} .cards,.grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="login-box">
+    <div style="font-size:40px;">🛡️</div>
+    <h1>FraudGuard <span style="color:#2563eb;">AI</span></h1>
+    <p style="color:#64748b; margin:8px 0 20px;">AI Financial Fraud Detection System</p>
+    <input type="text" id="user" placeholder="Username - admin">
+    <input type="password" id="pass" placeholder="Password - 1234">
+    <button onclick="doLogin()">Login to Dashboard →</button>
+    <div style="background:#eff6ff; padding:12px; border-radius:10px; margin-top:15px; font-size:13px; color:#1e40af;">Demo: <b>admin / 1234</b></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+<div class="layout">
+  <div class="sidebar">
+    <h2>🛡️ FraudGuard AI</h2>
+    <a id="nav-dashboard" class="active" onclick="showPage('dashboard')">📊 Dashboard</a>
+    <a id="nav-alerts" onclick="showPage('alerts')">⚠️ Suspicious Alerts</a>
+    <a id="nav-reports" onclick="showPage('reports')">📈 Reports</a>
+    <a onclick="openPassModal()">🔑 Change Password</a>
+    <a onclick="logout()">🚪 Logout</a>
+    <p style="margin-top:40px; font-size:12px; color:#94a3b8;">Admin: Officer<br>Bank Secure System</p>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="page active">
+      <h1>AI Fraud Detection Dashboard</h1>
+      <p style="color:#64748b; margin-bottom:20px;">Welcome back, monitoring live transactions...</p>
+      <div class="cards">
+        <div class="card"><small>Total Transactions</small><h3>12,480</h3><span style="color:#2563eb;">+12% Today</span></div>
+        <div class="card"><small>Suspicious Found</small><h3 style="color:#eab308;">342</h3><span>AI Detected</span></div>
+        <div class="card"><small>Blocked / Fraud</small><h3 style="color:#dc2626;">58</h3><span>₹ 4.2L Saved</span></div>
+        <div class="card"><small>Fraud Saved</small><h3 style="color:#16a34a;">₹ 18.5 Lakh</h3><span>This Month</span></div>
+      </div>
+      <div class="box">
+        <h3>🔍 Live Transactions - AI Analysis</h3>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+          <input type="text" id="search" placeholder="Search ID / Name..." onkeyup="filterTable()">
+          <select id="filter" onchange="filterTable()"><option value="ALL">All Status</option><option value="SAFE">Safe</option><option value="SUSPICIOUS">Suspicious</option><option value="FRAUD">Fraud</option></select>
+        </div>
+        <table><thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Location</th><th>AI Risk</th><th>Status</th><th>Action</th></tr></thead><tbody id="tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="alerts" class="page">
+      <h1>⚠️ AI Suspicious Alerts</h1>
+      <p style="color:#64748b; margin:5px 0 20px;">AI detected high-risk transactions. Immediate action required.</p>
+      <div class="alert-card"><div><h3>TXN1002 - Rahul K - ₹2,50,000</h3><p style="color:#64748b; font-size:13px;">📍 Dubai | 🕒 2:30 AM | Risk 92% | Unusual location + New device</p></div><div><span class="badge fraud">FRAUD</span><br><br><button class="btn btn-red" onclick="this.innerText='Blocked ✓'">Block</button> <button class="btn btn-green">Allow</button></div></div>
+      <div class="alert-card"><div><h3>TXN1005 - Suresh P - ₹1,80,000</h3><p style="color:#64748b; font-size:13px;">📍 Russia | 🕒 3:15 AM | Risk 95% | VPN + Blacklisted IP</p></div><div><span class="badge fraud">FRAUD</span><br><br><button class="btn btn-red" onclick="this.innerText='Blocked ✓'">Block</button> <button class="btn btn-green">Allow</button></div></div>
+      <div class="alert-card yellow"><div><h3>TXN1003 - Anitha M - ₹89,000</h3><p style="color:#64748b; font-size:13px;">📍 Chennai | 🕒 11:05 AM | Risk 68% | 5 transactions in 5 mins</p></div><div><span class="badge sus">SUSPICIOUS</span><br><br><button class="btn btn-red" onclick="this.innerText='Blocked ✓'">Block</button> <button class="btn btn-green">Allow</button></div></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="reports" class="page">
+      <h1>📈 AI Fraud Reports</h1>
+      <p style="color:#64748b; margin-bottom:20px;">Monthly Analysis & AI Performance</p>
+      <div class="cards" style="grid-template-columns:repeat(3,1fr);">
+        <div class="card"><small>AI Accuracy</small><h3 style="color:#16a34a;">96.8%</h3></div>
+        <div class="card"><small>Total Fraud Prevented</small><h3 style="color:#dc2626;">₹ 18.5 Lakh</h3></div>
+        <div class="card"><small>False Alerts</small><h3 style="color:#eab308;">3.2%</h3></div>
+      </div>
+      <div class="grid">
+        <div class="box"><h3>Fraud vs Normal - Last 7 Days</h3><canvas id="barChart"></canvas></div>
+        <div class="box"><h3>Risk Distribution</h3><canvas id="pieChart"></canvas></div>
+      </div>
+      <div class="box"><h3>Top Fraud Locations</h3><table><tr><th>Location</th><th>Count</th><th>Amount</th></tr><tr><td>🇷🇺 Russia</td><td>24</td><td>₹ 5,20,000</td></tr><tr><td>🇦🇪 Dubai</td><td>18</td><td>₹ 3,80,000</td></tr><tr><td>🇳🇬 Nigeria</td><td>12</td><td>₹ 2,10,000</td></tr></table></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- VIEW MODAL -->
+<div class="modal" id="modal"><div class="modal-content"><h3 id="mTitle"></h3><p id="mBody" style="margin:15px 0; line-height:1.6;"></p><button class="btn" onclick="closeModal()">Close</button> <button class="btn btn-red" onclick="alert('Transaction Blocked by AI!')">Block Transaction</button></div></div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal" id="passModal">
+  <div class="modal-content">
+    <h3>🔑 Change Password</h3>
+    <input type="password" id="oldPass" placeholder="Old Password" style="width:100%; margin-top:15px;">
+    <input type="password" id="newPass" placeholder="New Password" style="width:100%; margin-top:10px;">
+    <input type="password" id="confirmPass" placeholder="Confirm New Password" style="width:100%; margin-top:10px;">
+    <p id="passMsg"></p>
+    <div style="margin-top:15px;">
+      <button class="btn" onclick="updatePassword()">Update</button>
+      <button class="btn btn-red" onclick="closePassModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Store credentials - real project la backend/database use pannanum
+let CURRENT_USER = "admin";
+let CURRENT_PASS = "1234";
+
+function doLogin(){
+  let u=document.getElementById('user').value, p=document.getElementById('pass').value;
+  if(u==CURRENT_USER && p==CURRENT_PASS){
+    document.getElementById('loginPage').style.display="none";
+    document.getElementById('app').style.display="block";
+  } else alert("Wrong username or password!");
+}
+function logout(){ 
+  document.getElementById('app').style.display="none"; 
+  document.getElementById('loginPage').style.display="flex";
+  document.getElementById('user').value=""; document.getElementById('pass').value="";
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+  let nav = document.getElementById('nav-'+id);
+  if(nav) nav.classList.add('active');
+  if(id=='reports' && !window.chartLoaded){ initCharts(); window.chartLoaded=true; }
+}
+
+// PASSWORD UPDATE FUNCTIONS
+function openPassModal(){
+  document.getElementById('passModal').style.display="flex";
+  document.getElementById('passMsg').innerHTML="";
+  document.getElementById('oldPass').value="";
+  document.getElementById('newPass').value="";
+  document.getElementById('confirmPass').value="";
+}
+function closePassModal(){ document.getElementById('passModal').style.display="none"; }
+function updatePassword(){
+  let oldP = document.getElementById('oldPass').value;
+  let newP = document.getElementById('newPass').value;
+  let confirmP = document.getElementById('confirmPass').value;
+  let msg = document.getElementById('passMsg');
+  
+  if(oldP != CURRENT_PASS){ msg.className="error"; msg.innerText="❌ Old Password is wrong!"; return; }
+  if(newP.length < 4){ msg.className="error"; msg.innerText="❌ New Password must be at least 4 characters!"; return; }
+  if(newP != confirmP){ msg.className="error"; msg.innerText="❌ New Password and Confirm Password not matching!"; return; }
+  
+  CURRENT_PASS = newP;
+  msg.className="success"; msg.innerText="✅ Password Updated Successfully!";
+  setTimeout(closePassModal, 1200);
+}
+
+const data=[
+  {id:"TXN1001", user:"Priya S", amt:"₹ 45,000", loc:"Coimbatore", risk:12, status:"SAFE", reason:"Normal pattern, usual device & location."},
+  {id:"TXN1002", user:"Rahul K", amt:"₹ 2,50,000", loc:"Dubai", risk:92, status:"FRAUD", reason:"Unusual location, High amount at 2:30 AM, New device."},
+  {id:"TXN1003", user:"Anitha M", amt:"₹ 89,000", loc:"Chennai", risk:68, status:"SUSPICIOUS", reason:"Multiple transactions in 5 mins. Card testing suspected."},
+  {id:"TXN1004", user:"Vikram R", amt:"₹ 5,000", loc:"Coimbatore", risk:8, status:"SAFE", reason:"Regular UPI payment, trusted merchant."},
+  {id:"TXN1005", user:"Suresh P", amt:"₹ 1,80,000", loc:"Russia", risk:95, status:"FRAUD", reason:"VPN used, Blacklisted IP, Impossible travel."},
+  {id:"TXN1006", user:"Divya L", amt:"₹ 32,000", loc:"Bangalore", risk:55, status:"SUSPICIOUS", reason:"Amount higher than usual average."},
+];
+function render(list){
+  document.getElementById('tbody').innerHTML=list.map(t=>{
+    let badge=t.status=="SAFE"?"safe":t.status=="SUSPICIOUS"?"sus":"fraud";
+    let color=t.risk>80?"#dc2626":t.risk>40?"#eab308":"#16a34a";
+    return `<tr><td>${t.id}</td><td>${t.user}</td><td><b>${t.amt}</b></td><td>${t.loc}</td><td><div style="display:flex; align-items:center; gap:8px;"><div class="bar"><div class="fill" style="width:${t.risk}%; background:${color}"></div></div>${t.risk}%</div></td><td><span class="badge ${badge}">${t.status}</span></td><td><button class="btn" onclick="view('${t.id}')">View</button></td></tr>`
+  }).join('');
+}
+function view(id){ let t=data.find(x=>x.id===id); document.getElementById('mTitle').innerText=t.id+" - "+t.status; document.getElementById('mBody').innerHTML=`<b>User:</b> ${t.user}<br><b>Amount:</b> ${t.amt}<br><b>Location:</b> ${t.loc}<br><b>AI Risk:</b> ${t.risk}%<br><br><b>AI Reason:</b> ${t.reason}`; document.getElementById('modal').style.display="flex"; }
+function closeModal(){ document.getElementById('modal').style.display="none"; }
+function filterTable(){ let s=document.getElementById('search').value.toLowerCase(); let f=document.getElementById('filter').value; render(data.filter(t=>(t.id.toLowerCase().includes(s)||t.user.toLowerCase().includes(s))&&(f=="ALL"||t.status==f))); }
+function initCharts(){
+  new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Normal',data:[1800,1900,1700,2000,2100,1600,1500],backgroundColor:'#2563eb'},{label:'Fraud',data:[12,18,9,22,15,28,31],backgroundColor:'#dc2626'}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+  new Chart(document.getElementById('pieChart'),{type:'doughnut',data:{labels:['Safe','Suspicious','Fraud'],datasets:[{data:[92,5,3],backgroundColor:['#16a34a','#eab308','#dc2626']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+}
+render(data);
+</script>
+</body>
+</html>
